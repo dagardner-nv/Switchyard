@@ -39,7 +39,14 @@ These defaults come from <a href="../../../rust/switchyard_translation/policy/st
 | <a href="../../../rust/switchyard_translation/policy/struct.TranslationPolicy.html#structfield.lossy_conversion_policy"><code>TranslationPolicy.lossy_conversion_policy: LossyConversionPolicy</code></a> | <a href="../../../rust/switchyard_translation/policy/enum.LossyConversionPolicy.html#variant.AllowWithDiagnostics"><code>LossyConversionPolicy::AllowWithDiagnostics</code></a> | Allow known losses and record warnings. Use <a href="../../../rust/switchyard_translation/policy/enum.LossyConversionPolicy.html#variant.Reject"><code>LossyConversionPolicy::Reject</code></a> to fail on known lossy conversions. |
 | <a href="../../../rust/switchyard_translation/policy/struct.TranslationPolicy.html#structfield.deterministic_ids"><code>TranslationPolicy.deterministic_ids: DeterministicIdPolicy</code></a> | <a href="../../../rust/switchyard_translation/policy/enum.DeterministicIdPolicy.html#variant.GenerateStable"><code>DeterministicIdPolicy::GenerateStable</code></a>, prefix `sw` | Generate stable IDs when needed. The alternative preserves IDs without generation. |
 | <a href="../../../rust/switchyard_translation/policy/struct.TranslationPolicy.html#structfield.preservation"><code>TranslationPolicy.preservation: PreservationPolicy</code></a> | <a href="../../../rust/switchyard_translation/policy/enum.PreservationPolicy.html#variant.InMemory"><code>PreservationPolicy::InMemory</code></a> | Retain original parsed bodies in protocol values for replay. |
-| <a href="../../../rust/switchyard_translation/policy/struct.TranslationPolicy.html#structfield.target_capabilities"><code>TranslationPolicy.target_capabilities: TargetCapabilities</code></a> | All capability fields unspecified | Optionally constrain supported tools, media, reasoning, schema output, and other target features. |
+| <a href="../../../rust/switchyard_translation/policy/struct.TranslationPolicy.html#structfield.target_capabilities"><code>TranslationPolicy.target_capabilities: TargetCapabilities</code></a> | <a href="../../../rust/switchyard_translation/policy/struct.TargetCapabilities.html#method.default"><code>TargetCapabilities::default()</code></a>, with all fields unspecified | Optionally constrain supported tools, media, reasoning, schema output, and other target features. |
+
+When the destination is known, use
+<a href="../../../rust/switchyard_translation/policy/struct.TranslationPolicy.html#method.for_target"><code>TranslationPolicy::for_target(target)</code></a>
+to start with the capabilities of a built-in wire format. It uses the same
+defaults for loss handling, ID generation, and preservation. Custom formats
+leave capabilities unspecified. You can override individual capabilities for a
+specific model or deployment.
 
 Unspecified capabilities are not proof that a model supports a feature. A
 provider can still reject the encoded request. Known-loss rejection covers the

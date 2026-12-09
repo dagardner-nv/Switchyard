@@ -6,7 +6,46 @@ use switchyard_translation::util::validate_request_capabilities;
 use switchyard_translation::{
     ContentBlock, DiagnosticSeverity, FileSource, ImageSource, LlmRequest, LossyConversionPolicy,
     MediaSource, Message, Role, TargetCapabilities, ToolCall, TranslationError, TranslationPolicy,
+    WireFormat,
 };
+
+#[test]
+fn for_target_sets_builtin_capabilities_and_defaults_custom_formats() {
+    let openai = TargetCapabilities {
+        supports_tools: Some(true),
+        supports_images: Some(true),
+        supports_audio: Some(true),
+        supports_video: Some(false),
+        supports_files: Some(true),
+        supports_reasoning_effort: Some(true),
+        supports_json_schema_response_format: Some(true),
+        supports_parallel_tool_calls: Some(true),
+        supports_code_execution: None,
+        supports_safety_settings: Some(true),
+        openai_compatible: Some(true),
+    };
+    let anthropic = TargetCapabilities {
+        supports_audio: Some(false),
+        supports_safety_settings: Some(false),
+        openai_compatible: Some(false),
+        ..openai.clone()
+    };
+    for (target, expected) in [
+        (WireFormat::OpenAiChat, &openai),
+        (WireFormat::OpenAiResponses, &openai),
+        (WireFormat::AnthropicMessages, &anthropic),
+    ] {
+        assert_eq!(
+            &TranslationPolicy::for_target(target).target_capabilities,
+            expected,
+            "{target}"
+        );
+    }
+    assert_eq!(
+        TranslationPolicy::for_target("custom"),
+        TranslationPolicy::default()
+    );
+}
 
 #[derive(Clone, Copy, Debug)]
 enum CapabilityCase {

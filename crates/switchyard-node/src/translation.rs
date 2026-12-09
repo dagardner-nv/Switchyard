@@ -16,7 +16,7 @@ use crate::{error, parse};
 #[derive(Default)]
 pub struct NativeTranslationEngine {
     inner: TranslationEngine,
-    policy: TranslationPolicy,
+    default_policy: TranslationPolicy,
 }
 
 #[napi]
@@ -31,7 +31,7 @@ impl NativeTranslationEngine {
         let body: Value = parse(&body_json)?;
         let output = self
             .inner
-            .decode_request(source.as_str(), &body, &self.policy)
+            .decode_request(source.as_str(), &body, &self.default_policy)
             .map_err(translation_error)?;
         Ok(json!({"request": output.request, "diagnostics": output.diagnostics}).to_string())
     }
@@ -39,10 +39,11 @@ impl NativeTranslationEngine {
     #[napi]
     pub fn encode_request(&self, target: String, request_json: String) -> napi::Result<String> {
         let request: LlmRequest = parse(&request_json)?;
-        translation_output(
-            self.inner
-                .encode_request(target.as_str(), &request, &self.policy),
-        )
+        translation_output(self.inner.encode_request(
+            target.as_str(),
+            &request,
+            &TranslationPolicy::for_target(target.as_str()),
+        ))
     }
 
     #[napi]
@@ -50,7 +51,7 @@ impl NativeTranslationEngine {
         let body: Value = parse(&body_json)?;
         let output = self
             .inner
-            .decode_response(source.as_str(), &body, &self.policy)
+            .decode_response(source.as_str(), &body, &self.default_policy)
             .map_err(translation_error)?;
         Ok(json!({"response": output.response, "diagnostics": output.diagnostics}).to_string())
     }
@@ -72,7 +73,7 @@ impl NativeTranslationEngine {
             target.as_str(),
             &response,
             &extensions,
-            &self.policy,
+            &TranslationPolicy::for_target(target.as_str()),
         ))
     }
 
@@ -88,7 +89,7 @@ impl NativeTranslationEngine {
             source.as_str(),
             target.as_str(),
             &body,
-            &self.policy,
+            &TranslationPolicy::for_target(target.as_str()),
         ))
     }
 
@@ -111,7 +112,7 @@ impl NativeTranslationEngine {
             target.as_str(),
             &body,
             &extensions,
-            &self.policy,
+            &TranslationPolicy::for_target(target.as_str()),
         ))
     }
 }

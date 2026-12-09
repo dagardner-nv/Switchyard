@@ -31,9 +31,9 @@ fn translate_request() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let engine = TranslationEngine::default();
-    let policy = TranslationPolicy::default();
 
     for destination in [WireFormat::OpenAiChat, WireFormat::AnthropicMessages] {
+        let policy = TranslationPolicy::for_target(destination);
         let result = engine.translate_request(
             WireFormat::OpenAiResponses,
             destination,
@@ -69,9 +69,9 @@ fn translate_response() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let engine = TranslationEngine::default();
-    let policy = TranslationPolicy::default();
 
     for destination in [WireFormat::OpenAiChat, WireFormat::AnthropicMessages] {
+        let policy = TranslationPolicy::for_target(destination);
         let result = engine.translate_response(
             WireFormat::OpenAiResponses,
             destination,
@@ -98,15 +98,18 @@ Extensions apply after encoding, including when a same-format response is preser
 
 ## Translation policy
 
-The examples above use `TranslationPolicy::default()`. A translation policy decides what happens
-when an item cannot be translated exactly: keep it, warn about it, or return an error.
+The examples above use `TranslationPolicy::for_target(target)` to set capabilities for the
+destination wire format. A translation policy also controls how the codec handles information
+loss, missing IDs, and source payloads.
 
 The default policy:
 
 - Allows known information loss with warnings.
 - Generates stable IDs when the source has none.
 - Keeps the source payload in memory.
-- Leaves target capabilities unspecified.
+
+`TranslationPolicy::default()` leaves target capabilities unspecified. Use it when decoding
+without a destination or when supplying your own capability constraints.
 
 The `lossy_conversion_policy` field controls whether known conversions that lose
 information are allowed. `LossyConversionPolicy` has two variants:

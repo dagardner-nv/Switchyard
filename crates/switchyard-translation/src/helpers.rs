@@ -32,7 +32,11 @@ pub fn decode_request(wire_format: WireFormat, body: &Value) -> Result<LlmReques
 /// Encodes a normalized request into `wire_format`'s JSON body.
 pub fn encode_request(request: &LlmRequest, wire_format: WireFormat) -> Result<Value> {
     Ok(DEFAULT_TRANSLATION_ENGINE
-        .encode_request(wire_format, request, &DEFAULT_TRANSLATION_POLICY)?
+        .encode_request(
+            wire_format,
+            request,
+            &TranslationPolicy::for_target(wire_format),
+        )?
         .body)
 }
 
@@ -57,7 +61,7 @@ pub fn encode_aggregated_response(
             wire_format,
             response,
             request_extensions,
-            &DEFAULT_TRANSLATION_POLICY,
+            &TranslationPolicy::for_target(wire_format),
         )?
         .body)
 }

@@ -74,7 +74,7 @@ impl PyTranslationEngine {
         let request: LlmRequest = from_python(request.as_any())?;
         let output = py.detach(|| {
             self.inner
-                .encode_request(target, &request, &self.default_policy)
+                .encode_request(target, &request, &TranslationPolicy::for_target(target))
         });
         translation_output(py, output)
     }
@@ -117,7 +117,7 @@ impl PyTranslationEngine {
                 target,
                 &response,
                 &request_extensions,
-                &self.default_policy,
+                &TranslationPolicy::for_target(target),
             )
         });
         translation_output(py, output)
@@ -133,8 +133,12 @@ impl PyTranslationEngine {
     ) -> PyResult<Py<PyDict>> {
         let body: Value = from_python(body.as_any())?;
         let output = py.detach(|| {
-            self.inner
-                .translate_request(source, target, &body, &self.default_policy)
+            self.inner.translate_request(
+                source,
+                target,
+                &body,
+                &TranslationPolicy::for_target(target),
+            )
         });
         translation_output(py, output)
     }
@@ -173,7 +177,7 @@ impl PyTranslationEngine {
                 target,
                 &body,
                 &request_extensions,
-                &self.default_policy,
+                &TranslationPolicy::for_target(target),
             )
         });
         translation_output(py, output)

@@ -104,7 +104,8 @@ use serde_json::json;
 use switchyard_translation::{TranslationEngine, TranslationPolicy, WireFormat};
 
 let engine = TranslationEngine::default();
-let policy = TranslationPolicy::default();
+let target = WireFormat::OpenAiResponses;
+let policy = TranslationPolicy::for_target(target);
 let inbound = json!({
     "model": "your-model",
     "messages": [{"role": "user", "content": "Explain tail latency."}]
@@ -112,7 +113,7 @@ let inbound = json!({
 
 let decoded = engine.decode_request(WireFormat::OpenAiChat, &inbound, &policy)?;
 let outbound = engine.encode_request(
-    WireFormat::OpenAiResponses,
+    target,
     &decoded.request,
     &policy,
 )?;

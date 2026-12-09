@@ -4,6 +4,7 @@
 //! Policy knobs that control translation strictness and target capabilities.
 
 use serde::{Deserialize, Serialize};
+use switchyard_protocol::{FormatId, WireFormat};
 
 /// Controls whether known lossy conversions are allowed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -49,6 +50,31 @@ pub struct TargetCapabilities {
     pub openai_compatible: Option<bool>,
 }
 
+impl TargetCapabilities {
+    fn for_target(target: &FormatId) -> Self {
+        let format = target.as_str();
+        let openai = format == WireFormat::OpenAiChat.as_str()
+            || format == WireFormat::OpenAiResponses.as_str();
+        if !openai && format != WireFormat::AnthropicMessages.as_str() {
+            return Self::default();
+        }
+
+        Self {
+            supports_tools: Some(true),
+            supports_images: Some(true),
+            supports_audio: Some(openai),
+            supports_video: Some(false),
+            supports_files: Some(true),
+            supports_reasoning_effort: Some(true),
+            supports_json_schema_response_format: Some(true),
+            supports_parallel_tool_calls: Some(true),
+            supports_code_execution: None,
+            supports_safety_settings: Some(openai),
+            openai_compatible: Some(openai),
+        }
+    }
+}
+
 /// End-to-end policy applied by request, response, and stream translation.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TranslationPolicy {
@@ -67,6 +93,17 @@ impl Default for TranslationPolicy {
             },
             preservation: PreservationPolicy::InMemory,
             target_capabilities: TargetCapabilities::default(),
+        }
+    }
+}
+
+impl TranslationPolicy {
+    /// Builds the default policy with the capabilities of the destination wire format.
+    /// Custom formats leave capabilities unspecified. Callers can override individual fields.
+    pub fn for_target(target: impl Into<FormatId>) -> Self {
+        Self {
+            target_capabilities: TargetCapabilities::for_target(&target.into()),
+            ..Self::default()
         }
     }
 }
